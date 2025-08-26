@@ -1,6 +1,6 @@
 const express = require('express');
 const expressLayouts = require('express-ejs-layouts');
-const morgan = require('morgan');
+const { loadContact, findContact } = require('./utils/contacts');
 const app = express();
 const port = 3000;
 
@@ -9,24 +9,11 @@ app.set('view engine', 'ejs');
 
 //third-party middleware
 app.use(expressLayouts);
-app.use(morgan('dev'));
 
 //built-in middleware
 app.use(express.static('public'));
 
-//application level middleware
-app.use((req, res, next) => {
-    console.log('Time: ', Date.now());
-    next();
-});
-
-// app.use((req, res, next) => {
-//     console.log('ini middleware ke-2');
-//     next();
-// });
-
 app.get('/', (req, res) => {
-    // res.sendFile('./index.html', { root: __dirname });
     const mahasiswa = [
         {
             nama: 'sandhika',
@@ -57,14 +44,22 @@ app.get('/about', (req, res) => {
 });
 
 app.get('/contact', (req, res) => {
+    const contacts = loadContact();
     res.render('contact', {
         layout: 'layouts/main-layout',
-        title: 'halaman contact'
+        title: 'halaman contact',
+        contacts,
     });
 });
 
-app.get('/product/:id', (req, res) => {
-    res.send(`product id : ${req.params.id} <br> category ${req.query.category}`);
+app.get('/contact/:nama', (req, res) => {
+    const contact = findContact(req.params.nama);
+
+    res.render('detail', {
+        layout: 'layouts/main-layout',
+        title: 'halaman detail contact',
+        contact,
+    });
 });
 
 //akan selalu dijalankan utk request apapun
